@@ -5,7 +5,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground)
+            Color(.systemGroupedBackground)
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 18) {
@@ -40,17 +40,16 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Liquid Glass 兼容封装
-// iOS 26+ 使用液态玻璃，低版本回退到深灰色材质。
+// MARK: - 设置列表同款背景
+// 页面用 systemGroupedBackground，卡片用 secondarySystemGroupedBackground，
+// 浅色模式白卡片配浅灰底，深色模式深灰卡片配黑底，和系统设置一致。
 
 extension View {
-    @ViewBuilder
     func glassCard() -> some View {
-        if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 30))
-        } else {
-            self.background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 30))
-        }
+        self.background(
+            Color(.secondarySystemGroupedBackground),
+            in: RoundedRectangle(cornerRadius: 26)
+        )
     }
 }
 
