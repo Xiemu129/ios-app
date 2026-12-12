@@ -1,110 +1,126 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var count = 0
+    @State private var searchText = ""
+    @State private var isRetrying = false
+    @State private var retryCount = 0
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [.indigo, .purple, .pink, .orange],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            Color.black
+                .ignoresSafeArea()
 
-            // 装饰性彩色光斑，让玻璃的折射效果更明显
-            Circle()
-                .fill(.cyan.opacity(0.55))
-                .frame(width: 220, height: 220)
-                .blur(radius: 60)
-                .offset(x: -120, y: -260)
-            Circle()
-                .fill(.yellow.opacity(0.5))
-                .frame(width: 200, height: 200)
-                .blur(radius: 60)
-                .offset(x: 130, y: 280)
-
-            VStack(spacing: 28) {
-                VStack(spacing: 12) {
-                    Image(systemName: "swift")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.white)
-
-                    Text("液态玻璃")
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(.white)
-
-                    Text("Liquid Glass · iOS 26")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-                .padding(32)
-                .liquidGlassCard()
-
-                Text("计数 \(count)")
-                    .font(.title2.bold())
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Gestalt")
+                    .font(.system(size: 40, weight: .bold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 14)
-                    .liquidGlassPill()
+                    .padding(.top, 24)
 
-                HStack(spacing: 16) {
-                    Button {
-                        count -= 1
-                    } label: {
-                        Image(systemName: "minus")
-                            .font(.title3.bold())
-                            .frame(width: 56, height: 56)
-                    }
-                    .liquidGlassButton()
+                // 搜索栏
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.9))
 
-                    Button {
-                        count += 1
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.title3.bold())
-                            .frame(width: 56, height: 56)
-                    }
-                    .liquidGlassButton(prominent: true)
+                    TextField(
+                        "",
+                        text: $searchText,
+                        prompt: Text("Search plaintext name, key or value")
+                            .foregroundStyle(.white.opacity(0.45))
+                    )
+                    .font(.system(size: 17))
+                    .foregroundStyle(.white)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
                 }
+                .padding(.horizontal, 18)
+                .frame(height: 54)
+                .glassPill()
+
+                // 错误卡片
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .top, spacing: 14) {
+                        Image(systemName: "xmark.octagon")
+                            .font(.system(size: 22))
+                            .foregroundStyle(.red)
+                            .padding(.top, 2)
+
+                        if isRetrying {
+                            HStack(spacing: 10) {
+                                ProgressView()
+                                    .tint(.white)
+                                Text("Retrying…")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(.white.opacity(0.8))
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            Text("escape failed (-5): the MCM query returned no sandbox token — send Documents/bqtool.log")
+                                .font(.system(size: 16))
+                                .foregroundStyle(.red)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 22)
+                    .padding(.bottom, 18)
+
+                    Divider()
+                        .background(.white.opacity(0.15))
+                        .padding(.leading, 56)
+                        .padding(.trailing, 20)
+
+                    Button {
+                        retry()
+                    } label: {
+                        Text("Retry")
+                            .font(.system(size: 18))
+                            .foregroundStyle(.blue)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 18)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isRetrying)
+                }
+                .glassCard()
+
+                Spacer()
             }
-            .padding()
+            .padding(.horizontal, 20)
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func retry() {
+        isRetrying = true
+        retryCount += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            isRetrying = false
         }
     }
 }
 
 // MARK: - Liquid Glass 兼容封装
-// iOS 26+ 使用真正的液态玻璃效果，低版本回退到毛玻璃材质。
+// iOS 26+ 使用液态玻璃，低版本回退到深灰色材质，贴近原图效果。
 
 extension View {
     @ViewBuilder
-    func liquidGlassCard() -> some View {
+    func glassPill() -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 32))
+            self.glassEffect(.regular, in: Capsule())
         } else {
-            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 32))
+            self.background(Color(white: 0.13), in: Capsule())
         }
     }
 
     @ViewBuilder
-    func liquidGlassPill() -> some View {
+    func glassCard() -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.interactive(), in: Capsule())
+            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 30))
         } else {
-            self.background(.ultraThinMaterial, in: Capsule())
-        }
-    }
-
-    @ViewBuilder
-    func liquidGlassButton(prominent: Bool = false) -> some View {
-        if #available(iOS 26.0, *) {
-            if prominent {
-                self.buttonStyle(.glassProminent)
-            } else {
-                self.buttonStyle(.glass)
-            }
-        } else {
-            self.buttonStyle(.bordered)
+            self.background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 30))
         }
     }
 }
