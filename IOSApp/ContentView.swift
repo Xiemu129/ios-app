@@ -5,13 +5,13 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color.black
+            Color(.systemBackground)
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 18) {
                 Text("Gestalt")
                     .font(.system(size: 40, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .padding(.top, 24)
 
                 Button {
@@ -32,7 +32,6 @@ struct ContentView: View {
             }
             .padding(.horizontal, 20)
         }
-        .preferredColorScheme(.dark)
         .alert("poc", isPresented: $showAlert) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -50,7 +49,7 @@ extension View {
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 30))
         } else {
-            self.background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 30))
+            self.background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 30))
         }
     }
 }
